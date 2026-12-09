@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday ปีใหม่ 🎂</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Mali & Prompt for warm romantic Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebratory bursts -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --rose-glow: rgba(244, 63, 94, 0.25);
+            --gold-glow: rgba(251, 191, 36, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: radial-gradient(circle at top, #fff1f2 0%, #ffe4e6 42%, #fef3c7 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        .font-cute {
+            font-family: 'Mali', cursive;
+        }
+
+        /* Soft floating ambient sparkles/hearts */
+        .ambient-float {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUpSlow linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUpSlow {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            18% {
+                opacity: 0.55;
+            }
+            82% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-110vh) translateX(18px) rotate(240deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Cake & Candle Styles */
+        .candle-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 6px 0;
+            pointer-events: none;
+            transition: transform 0.2s ease;
+        }
+
+        .candle-wrapper:hover {
+            transform: translateY(-3px);
+        }
+
+        .candle-wrapper:active {
+            transform: scale(0.95);
+        }
+
+        .flame-container {
+            position: relative;
+            width: 20px;
+            height: 28px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 2px;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .flame {
+            width: 14px;
+            height: 22px;
+            background: radial-gradient(ellipse at 50% 75%, #fffbeb 0%, #fde047 38%, #f97316 78%, rgba(239, 68, 68, 0) 100%);
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            box-shadow: 0 0 14px 4px rgba(251, 191, 36, 0.8), 0 0 26px 8px rgba(251, 146, 60, 0.45);
+            transform-origin: bottom center;
+            animation: flicker 0.9s infinite alternate ease-in-out;
+        }
+
+        .flame-inner {
+            position: absolute;
+            bottom: 2px;
+            width: 6px;
+            height: 10px;
+            background: #ffffff;
+            border-radius: 50% 50% 45% 45%;
+            opacity: 0.9;
+        }
+
+        @keyframes flicker {
+            0% {
+                transform: scale(1, 1) rotate(-2deg);
+            }
+            35% {
+                transform: scale(1.06, 0.95) rotate(2.5deg);
+            }
+            70% {
+                transform: scale(0.96, 1.07) rotate(-1.5deg);
+            }
+            100% {
+                transform: scale(1.03, 1.02) rotate(1.5deg);
+            }
+        }
+
+        /* Extinguished smoke puff */
+        .smoke-puff {
+            position: absolute;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(203, 213, 225, 0.85);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle-wrapper.blown .flame-container {
+            opacity: 0;
+            transform: scale(0.2);
+            pointer-events: none;
+        }
+
+        .candle-wrapper.blown .smoke-puff {
+            animation: smokeRise 0.95s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0% {
+                opacity: 0.75;
+                transform: translateY(4px) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-24px) translateX(8px) scale(1.7);
+            }
+        }
+
+        .candle-stick {
+            width: 12px;
+            height: 44px;
+            border-radius: 6px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #fb7185,
+                #fb7185 5px,
+                #fff1f2 5px,
+                #fff1f2 10px
+            );
+            border: 1.5px solid rgba(244, 63, 94, 0.35);
+            box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Cute Layered Cake */
+        .cake-interactive-area {
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cake-interactive-area:hover {
+            transform: translateY(-2px) scale(1.015);
+        }
+
+        .cake-interactive-area:active {
+            transform: scale(0.97);
+        }
+
+        .cake-plate {
+            width: 280px;
+            height: 16px;
+            background: linear-gradient(90deg, #e2e8f0, #ffffff, #cbd5e1);
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+
+        .cake-bottom {
+            width: 244px;
+            height: 68px;
+            background: linear-gradient(180deg, #fda4af 0%, #fb7185 100%);
+            border-radius: 16px 16px 12px 12px;
+            position: relative;
+            box-shadow: inset 0 -6px 12px rgba(225, 29, 72, 0.22);
+        }
+
+        .cake-top {
+            width: 214px;
+            height: 54px;
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+            border-radius: 18px 18px 10px 10px;
+            position: relative;
+            border-bottom: 4px dashed #fbcfe8;
+            box-shadow: 0 4px 10px rgba(244, 63, 94, 0.12);
+        }
+
+        .icing-drip {
+            position: absolute;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            background: #fffbeb;
+            border-radius: 0 0 999px 999px;
+            box-shadow: 0 2px 4px rgba(244, 63, 94, 0.08);
+        }
+
+        /* Gift Box & Final Card Pop Animation */
+        .gift-box-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .gift-box-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .gift-box-btn:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes cardPopIn {
+            0% {
+                opacity: 0;
+                transform: translateY(26px) scale(0.93);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(-4px) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-card-pop {
+            animation: cardPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeSlideUp 0.45s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-[100dvh] px-4 py-5">
+
+    <!-- Subtle Floating Hearts & Sparkles -->
+    <div id="ambient-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Top Minimal Header -->
+    <header class="relative z-20 w-full max-w-xl mx-auto flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm border border-rose-200/70">
+            <span class="text-base">🎂</span>
+            <span class="font-cute font-bold text-rose-600 text-sm">Happy Birthday ปีใหม่</span>
+        </div>
+
+        <button
+            id="mute-btn"
+            type="button"
+            onclick="toggleMute()"
+            aria-label="เปิดหรือปิดเสียงประกอบ"
+            class="inline-flex items-center gap-1.5 bg-white/85 backdrop-blur-md hover:bg-white text-rose-600 px-3.5 py-1.5 rounded-full shadow-sm border border-rose-200/70 text-xs font-medium transition active:scale-95"
+        >
+            <span id="mute-icon">🔊</span>
+            <span id="mute-label">เสียงเปิด</span>
+        </button>
+    </header>
+
+    <!-- Main Centered Stage Container -->
+    <main class="relative z-10 flex-1 w-full max-w-xl mx-auto flex flex-col items-center justify-center my-4">
+
+        <!-- =================================================================== -->
+        <!-- STAGE 1: CANDLE BLOWING & WISH (หน้าเป่าเทียน & ขอพร)                 -->
+        <!-- =================================================================== -->
+        <section id="stage-candles" class="w-full flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-1.5 bg-amber-100/90 text-amber-800 border border-amber-300/80 px-3.5 py-1 rounded-full text-xs font-semibold mb-3 shadow-xs">
+                <span>✨ ขั้นตอนที่ 1 • เป่าเทียนและอธิษฐาน ✨</span>
+            </div>
+
+            <h1 class="font-cute text-3xl sm:text-4xl font-bold text-rose-600 leading-tight mb-1.5">
+                สุขสันต์วันเกิดนะ ปีใหม่ 🎂
+            </h1>
+            <p id="candle-instruction" class="text-slate-600 text-sm sm:text-base max-w-md mb-6">
+                แตะหรือกดที่ตัวเค้กเพื่อเป่าเทียนให้ดับทีละเล่มจนครบได้เลย
+            </p>
+
+            <!-- Cake + Candles Visual (Tap/Click Cake to Blow Out Candles Step-by-Step) -->
+            <div class="w-full max-w-md bg-white/80 backdrop-blur-md rounded-[2rem] border border-white shadow-xl shadow-rose-200/50 pt-6 pb-7 px-4 flex flex-col items-center">
+                <div
+                    id="cake-blow-trigger"
+                    role="button"
+                    tabindex="0"
+                    aria-label="กดหรือแตะที่ตัวเค้กเพื่อเป่าเทียน"
+                    onclick="handleCakeTapBlow()"
+                    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleCakeTapBlow();}"
+                    class="cake-interactive-area flex flex-col items-center focus:outline-none rounded-3xl px-2 py-1"
+                >
+                    <!-- Candles Row -->
+                    <div id="candles-row" class="flex items-end justify-center gap-3 sm:gap-5 z-10 -mb-2">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Cake Body -->
+                    <div class="flex flex-col items-center z-0">
+                        <div class="cake-top flex items-center justify-center">
+                            <!-- Decorative Icing Drips -->
+                            <div class="icing-drip" style="left: 16px; height: 18px;"></div>
+                            <div class="icing-drip" style="left: 52px; height: 24px;"></div>
+                            <div class="icing-drip" style="left: 94px; height: 16px;"></div>
+                            <div class="icing-drip" style="left: 136px; height: 22px;"></div>
+                            <div class="icing-drip" style="left: 172px; height: 17px;"></div>
+                            <span class="font-cute font-bold text-rose-500 text-sm sm:text-base mt-2 tracking-wide">
+                                HBD ปีใหม่ 💖
+                            </span>
+                        </div>
+                        <div class="cake-bottom flex items-center justify-center gap-3 px-4">
+                            <span class="text-white/90 text-lg">🍓</span>
+                            <span class="font-cute text-white font-semibold text-xs sm:text-sm bg-rose-600/25 px-3 py-1 rounded-full">
+                                แตะที่เค้กเพื่อเป่าเทียน 🌬️
+                            </span>
+                            <span class="text-white/90 text-lg">🍓</span>
+                        </div>
+                        <div class="cake-plate"></div>
+                    </div>
+                </div>
+
+                <!-- Candle Status -->
+                <div class="mt-4 flex flex-col items-center gap-2 w-full">
+                    <p id="candles-status-text" class="text-xs sm:text-sm font-medium text-rose-500">
+                        เทียนกำลังสว่างอยู่ครบ 5 เล่ม 🔥 • แตะที่เค้กได้เลย
+                    </p>
+                </div>
+            </div>
+
+            <!-- Wish Input Box (Revealed smoothly once candles are out) -->
+            <div id="wish-box" class="hidden w-full max-w-md mt-5 bg-white/95 backdrop-blur-md rounded-3xl border-2 border-amber-200 shadow-lg p-5 text-left animate-fade-up">
+                <div class="flex items-center gap-2 text-rose-600 font-cute font-bold text-base mb-1.5">
+                    <span>🌟</span>
+                    <span>พิมพ์คำอธิษฐานของปีใหม่ก่อนเปิดของขวัญ</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">
+                    หลับตาแล้วเขียนสิ่งที่ปีใหม่อยากขอในวันเกิดปีนี้ได้เลย (หรือไม่พิมพ์ก็ได้นะ)
+                </p>
+
+                <textarea
+                    id="wish-input"
+                    rows="2"
+                    maxlength="240"
+                    placeholder="เช่น ขอให้ปีนี้เป็นปีที่ดี สอบผ่านราบรื่น หรืออยากได้อะไรก็เขียนไว้เลย..."
+                    class="w-full rounded-2xl border border-rose-200 bg-rose-50/40 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition resize-none"
+                ></textarea>
+
+                <div class="mt-3.5 flex items-center justify-end">
+                    <button
+                        type="button"
+                        onclick="proceedToGiftStage()"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold px-6 py-3 rounded-full shadow-md shadow-rose-200 transition active:scale-95 text-sm"
+                    >
+                        <span>อธิษฐานเรียบร้อย & เปิดกล่องของขวัญ</span>
+                        <span>🎁</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- STAGE 2: GIFT BOX / FINAL SURPRISE CARD (กล่องของขวัญ & การ์ดปิดท้าย) -->
+        <!-- =================================================================== -->
+        <section id="stage-gift" class="hidden w-full flex-col items-center text-center">
+            <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-1 rounded-full text-xs font-semibold mb-3">
+                <span>🎁 เซอร์ไพรซ์พิเศษสำหรับปีใหม่ 🎁</span>
+            </div>
+
+            <!-- Interactive Gift Box Prompt (Before Card Opens) -->
+            <div id="gift-box-prompt" class="w-full max-w-md bg-white/85 backdrop-blur-md rounded-[2rem] border border-white shadow-xl shadow-rose-200/50 p-7 flex flex-col items-center animate-fade-up">
+                <h2 class="font-cute text-2xl sm:text-3xl font-bold text-rose-600 mb-2">
+                    มีกล่องของขวัญรอปีใหม่อยู่!
+                </h2>
+                <p class="text-sm text-slate-600 mb-6">
+                    แตะที่กล่องของขวัญด้านล่างเพื่อเปิดอ่านการ์ดคำอวยพรวันเกิดได้เลย
+                </p>
+
+                <button
+                    type="button"
+                    onclick="openSurpriseCard()"
+                    class="gift-box-btn group relative w-40 h-40 rounded-3xl bg-gradient-to-br from-rose-400 via-pink-500 to-amber-400 p-1 shadow-xl shadow-rose-300/60 flex items-center justify-center cursor-pointer"
+                >
+                    <div class="w-full h-full rounded-[20px] bg-gradient-to-b from-rose-500 to-pink-600 flex flex-col items-center justify-center relative overflow-hidden">
+                        <!-- Ribbon cross -->
+                        <div class="absolute inset-y-0 w-6 bg-amber-300/90 shadow-xs"></div>
+                        <div class="absolute inset-x-0 h-6 bg-amber-300/90 shadow-xs"></div>
+                        <!-- Bow & Gift Icon -->
+                        <div class="relative z-10 w-16 h-16 rounded-2xl bg-white/95 shadow-md flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                            🎀
+                        </div>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onclick="openSurpriseCard()"
+                    class="mt-6 inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold px-7 py-3 rounded-full shadow-lg hover:shadow-xl transition active:scale-95 text-sm sm:text-base"
+                >
+                    <span>เปิดกล่องของขวัญเลย</span>
+                    <span>✨</span>
+                </button>
+            </div>
+
+            <!-- Final Birthday Surprise Card (Pops Up After Opening Gift Box) -->
+            <div id="final-surprise-card" class="hidden w-full max-w-md bg-white rounded-[2rem] border-2 border-amber-200/90 shadow-2xl shadow-rose-300/40 overflow-hidden text-left">
+                <!-- Card Top Banner -->
+                <div class="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 px-6 py-5 text-white text-center relative">
+                    <div class="text-3xl mb-1">🎂💖🎉</div>
+                    <h2 class="font-cute text-2xl sm:text-3xl font-bold drop-shadow-xs">
+                        Happy Birthday นะ ปีใหม่
+                    </h2>
+                    <p class="text-xs sm:text-sm text-rose-50 mt-0.5 font-medium">
+                        การ์ดคำอวยพรพิเศษสำหรับวันเกิดของปีใหม่
+                    </p>
+                </div>
+
+                <!-- Card Blessing Body -->
+                <div class="p-6 sm:p-7 space-y-4">
+                    <div class="bg-rose-50/75 border border-rose-100 rounded-2xl p-4 sm:p-5 text-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+                        <p class="font-cute font-bold text-rose-600 text-base sm:text-lg">
+                            ถึง ปีใหม่คนเก่ง ✨
+                        </p>
+                        <p>
+                            สุขสันต์วันเกิดนะ <strong class="text-rose-600">ขอให้ปีใหม่มีความสุขมากๆ ขอให้สมหวังกับเส้นทางต่างๆ ยิ้มเยอะๆ และสุขภาพร่างกายแข็งแรง</strong> ในทุกๆ วันเลยนะ
+                        </p>
+                        <p class="text-slate-600 text-xs sm:text-sm">
+                            ไม่ว่าจะเจอกับเรื่องอะไรในปีนี้ ขอให้เป็นปีที่อบอุ่น หัวใจพองโต และมีแต่สิ่งดีๆ รายล้อมปีใหม่เสมอ ขอให้ทุกก้าวที่เดินเต็มไปด้วยความมั่นใจและความสบายใจนะ ❤️
+                        </p>
+                    </div>
+
+                    <!-- Optional Saved Wish Display -->
+                    <div id="saved-wish-display" class="hidden bg-amber-50/90 border border-amber-200/90 rounded-2xl px-4 py-3 text-xs sm:text-sm text-amber-900">
+                        <span class="font-semibold text-amber-700 block mb-0.5">🌟 คำอธิษฐานที่ปีใหม่ขอไว้:</span>
+                        <p id="saved-wish-text" class="italic text-slate-700"></p>
+                    </div>
+
+                    <!-- Replay Button -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button
+                            type="button"
+                            onclick="resetExperience()"
+                            class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold px-6 py-3.5 rounded-full shadow-lg shadow-rose-200 transition active:scale-95 text-sm sm:text-base"
+                        >
+                            <span>🔄</span>
+                            <span>ดูอีกครั้ง</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Gentle Footer -->
+    <footer class="relative z-10 text-center text-xs text-rose-400/90 pt-2">
+        ทำด้วยความใส่ใจสำหรับปีใหม่ 💕
+    </footer>
+
+    <script>
+        // =====================================================================
+        // CONFIGURATION & STATE
+        // =====================================================================
+        const CANDLE_COUNT = 5;
+        let candlesLit = Array(CANDLE_COUNT).fill(true);
+        let wishCelebrated = false;
+        let isMuted = false;
+
+        // =====================================================================
+        // GENTLE WEB AUDIO CHIMES (OPTIONAL WITH MUTE TOGGLE)
+        // =====================================================================
+        const SoundFX = {
+            ctx: null,
+            ensureContext() {
+                if (isMuted) return null;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+            playNote(freq, duration = 0.25, delay = 0, type = 'sine', volume = 0.08) {
+                const ctx = this.ensureContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            },
+            blowCandle(index = 0) {
+                // Soft breath/puff noise + descending chime
+                const ctx = this.ensureContext();
+                if (ctx) {
+                    const duration = 0.22;
+                    const bufferSize = Math.floor(ctx.sampleRate * duration);
+                    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(900 - index * 70, ctx.currentTime);
+                    filter.Q.setValueAtTime(1.4, ctx.currentTime);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    noise.start();
+                    noise.stop(ctx.currentTime + duration);
+                }
+                this.playNote(520 - index * 30, 0.16, 0.02, 'sine', 0.045);
+            },
+            allCandlesOut() {
+                // Warm celebratory arpeggio chime
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, i) => this.playNote(n, 0.35, i * 0.09, 'triangle', 0.08));
+            },
+            giftPop() {
+                this.playNote(587.33, 0.22, 0, 'sine', 0.08);
+                this.playNote(880.00, 0.4, 0.1, 'sine', 0.09);
+            }
+        };
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+            document.getElementById('mute-label').textContent = isMuted ? 'ปิดเสียง' : 'เสียงเปิด';
+            if (!isMuted) {
+                SoundFX.playNote(659.25, 0.16, 0, 'sine', 0.06);
+            }
+        }
+
+        // =====================================================================
+        // STAGE 1: CANDLE RENDERING & CAKE TAP INTERACTION
+        // =====================================================================
+        function renderCandles() {
+            const row = document.getElementById('candles-row');
+            row.innerHTML = '';
+
+            candlesLit.forEach((isLit, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = `candle-wrapper ${isLit ? '' : 'blown'}`;
+                wrapper.setAttribute('aria-hidden', 'true');
+
+                wrapper.innerHTML = `
+                    <div class="smoke-puff"></div>
+                    <div class="flame-container">
+                        <div class="flame"></div>
+                        <div class="flame-inner"></div>
+                    </div>
+                    <div class="candle-stick"></div>
+                `;
+
+                row.appendChild(wrapper);
+            });
+
+            updateCandleStatusUI();
+        }
+
+        function handleCakeTapBlow() {
+            const nextLitIndex = candlesLit.findIndex(Boolean);
+            if (nextLitIndex === -1) {
+                checkAllCandlesExtinguished();
+                return;
+            }
+
+            candlesLit[nextLitIndex] = false;
+            SoundFX.blowCandle(nextLitIndex);
+            renderCandles();
+            checkAllCandlesExtinguished();
+        }
+
+        function updateCandleStatusUI() {
+            const remaining = candlesLit.filter(Boolean).length;
+            const statusEl = document.getElementById('candles-status-text');
+            const cakeTrigger = document.getElementById('cake-blow-trigger');
+
+            if (remaining > 0) {
+                statusEl.textContent = `เทียนกำลังสว่างอยู่ ${remaining} จาก ${CANDLE_COUNT} เล่ม 🔥 • แตะที่เค้กเพื่อดับเทียน`;
+                statusEl.className = 'text-xs sm:text-sm font-medium text-rose-500';
+                if (cakeTrigger) {
+                    cakeTrigger.classList.remove('cursor-default');
+                    cakeTrigger.classList.add('cursor-pointer');
+                }
+            } else {
+                statusEl.textContent = 'เป่าเทียนครบทุกเล่มแล้ว! ขอพรและเปิดของขวัญได้เลย 🎉';
+                statusEl.className = 'text-xs sm:text-sm font-semibold text-emerald-600';
+                if (cakeTrigger) {
+                    cakeTrigger.classList.remove('cursor-pointer');
+                    cakeTrigger.classList.add('cursor-default');
+                }
+            }
+        }
+
+        function checkAllCandlesExtinguished() {
+            const allOut = candlesLit.every(lit => !lit);
+            if (!allOut) return;
+
+            const wishBox = document.getElementById('wish-box');
+            wishBox.classList.remove('hidden');
+
+            if (!wishCelebrated) {
+                wishCelebrated = true;
+                SoundFX.allCandlesOut();
+                launchCelebrationConfetti(true);
+            }
+        }
+
+        // =====================================================================
+        // STAGE 2: GIFT BOX & SURPRISE CARD TRANSITION
+        // =====================================================================
+        function proceedToGiftStage() {
+            const wishText = document.getElementById('wish-input').value.trim();
+            const savedWishBox = document.getElementById('saved-wish-display');
+            const savedWishText = document.getElementById('saved-wish-text');
+
+            if (wishText) {
+                savedWishText.textContent = `“${wishText}”`;
+                savedWishBox.classList.remove('hidden');
+            } else {
+                savedWishBox.classList.add('hidden');
+            }
+
+            // Switch from Stage 1 to Stage 2 (showing gift box first)
+            document.getElementById('stage-candles').classList.add('hidden');
+            document.getElementById('stage-gift').classList.remove('hidden');
+            document.getElementById('stage-gift').classList.add('flex');
+
+            document.getElementById('gift-box-prompt').classList.remove('hidden');
+            document.getElementById('final-surprise-card').classList.add('hidden');
+
+            SoundFX.giftPop();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openSurpriseCard() {
+            document.getElementById('gift-box-prompt').classList.add('hidden');
+
+            const card = document.getElementById('final-surprise-card');
+            card.classList.remove('hidden');
+            card.classList.remove('animate-card-pop');
+            void card.offsetWidth; // trigger reflow for animation
+            card.classList.add('animate-card-pop');
+
+            SoundFX.allCandlesOut();
+            launchCelebrationConfetti(true);
+        }
+
+        // =====================================================================
+        // REPLAY / RESET TO START
+        // =====================================================================
+        function resetExperience() {
+            candlesLit = Array(CANDLE_COUNT).fill(true);
+            wishCelebrated = false;
+
+            document.getElementById('wish-input').value = '';
+            document.getElementById('wish-box').classList.add('hidden');
+
+            document.getElementById('stage-gift').classList.add('hidden');
+            document.getElementById('stage-gift').classList.remove('flex');
+            document.getElementById('gift-box-prompt').classList.remove('hidden');
+            document.getElementById('final-surprise-card').classList.add('hidden');
+
+            document.getElementById('stage-candles').classList.remove('hidden');
+            renderCandles();
+            SoundFX.playNote(523.25, 0.2, 0, 'sine', 0.06);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // AMBIENT FLOATING DECORATIONS
+        // =====================================================================
+        function createAmbientDecorations() {
+            const layer = document.getElementById('ambient-layer');
+            layer.innerHTML = '';
+            const icons = ['💖', '✨', '🎂', '🌸', '🎈'];
+
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement('div');
+                el.className = 'ambient-float';
+                el.textContent = icons[i % icons.length];
+                el.style.left = `${Math.random() * 100}%`;
+                el.style.fontSize = `${14 + Math.random() * 14}px`;
+                el.style.animationDuration = `${9 + Math.random() * 9}s`;
+                el.style.animationDelay = `${Math.random() * 7}s`;
+                layer.appendChild(el);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            createAmbientDecorations();
+            renderCandles();
+        });
+    </script>
+</body>
+</html>
